@@ -664,6 +664,23 @@ async function saveCalculation() {
             const carKmPerDay = carMilesPerDay * 1.60934; // Convert miles to km
             const carEmissionsKg = carMilesPerDay * factors.transport.car; // Daily emissions in kg
             const transportCarKg = carEmissionsKg;
+            const carCo2eTonnes = transportCarKg * 0.001; // Convert kg to tonnes
+            
+            // Save to local storage for history display
+            const carLogData = {
+                category: 'transport',
+                co2e: carCo2eTonnes,
+                value: carCo2eTonnes,
+                notes: `Car travel: ${carMilesPerDay.toFixed(2)} miles/day from calculator`,
+                timestamp: currentTimestamp,
+                date: currentDate,
+                subcategory: 'car',
+                amount: carKmPerDay,
+                units: 'km',
+                emissions_kg: transportCarKg
+            };
+            await api.saveCarbonLog(carLogData);
+            
             try {
                 const response = await fetch(`${baseUrl}/logEntry`, {
                     method: 'POST',
@@ -694,6 +711,23 @@ async function saveCalculation() {
         if (publicMilesPerDay > 0) {
             const publicKmPerDay = publicMilesPerDay * 1.60934; // Convert miles to km
             const transportPublicKg = publicMilesPerDay * factors.transport.publicTransport; // Daily emissions in kg
+            const publicCo2eTonnes = transportPublicKg * 0.001; // Convert kg to tonnes
+            
+            // Save to local storage for history display
+            const publicLogData = {
+                category: 'transport',
+                co2e: publicCo2eTonnes,
+                value: publicCo2eTonnes,
+                notes: `Public transport: ${publicMilesPerDay.toFixed(2)} miles/day from calculator`,
+                timestamp: currentTimestamp,
+                date: currentDate,
+                subcategory: 'bus',
+                amount: publicKmPerDay,
+                units: 'km',
+                emissions_kg: transportPublicKg
+            };
+            await api.saveCarbonLog(publicLogData);
+            
             try {
                 await fetch(`${baseUrl}/logEntry`, {
                     method: 'POST',
@@ -723,6 +757,23 @@ async function saveCalculation() {
         if (flightsPerDay > 0) {
             const flightKmPerDay = flightsPerDay * 1000; // 1000km per flight
             const transportFlightsKg = flightsPerDay * 1000 * factors.transport.flightShort; // Daily emissions in kg
+            const flightsCo2eTonnes = transportFlightsKg * 0.001; // Convert kg to tonnes
+            
+            // Save to local storage for history display
+            const flightsLogData = {
+                category: 'transport',
+                co2e: flightsCo2eTonnes,
+                value: flightsCo2eTonnes,
+                notes: `${flightsPerDay.toFixed(4)} short-haul flights/day from calculator`,
+                timestamp: currentTimestamp,
+                date: currentDate,
+                subcategory: 'flight',
+                amount: flightsPerDay,
+                units: 'flights',
+                emissions_kg: transportFlightsKg
+            };
+            await api.saveCarbonLog(flightsLogData);
+            
             try {
                 await fetch(`${baseUrl}/logEntry`, {
                     method: 'POST',
@@ -752,6 +803,23 @@ async function saveCalculation() {
         if (electricityPerDay > 0) {
             const renewablePercent = Math.min(100, Math.max(0, getInputValue('renewable-percent')));
             const electricityKg = electricityPerDay * factors.energy.electricity * (1 - renewablePercent / 100); // Daily emissions in kg
+            const electricityCo2eTonnes = electricityKg * 0.001; // Convert kg to tonnes
+            
+            // Save to local storage for history display
+            const electricityLogData = {
+                category: 'energy',
+                co2e: electricityCo2eTonnes,
+                value: electricityCo2eTonnes,
+                notes: `Electricity: ${electricityPerDay.toFixed(2)} kWh/day, ${renewablePercent}% renewable from calculator`,
+                timestamp: currentTimestamp,
+                date: currentDate,
+                subcategory: 'electricity',
+                amount: electricityPerDay,
+                units: 'kWh',
+                emissions_kg: electricityKg
+            };
+            await api.saveCarbonLog(electricityLogData);
+            
             try {
                 await fetch(`${baseUrl}/logEntry`, {
                     method: 'POST',
@@ -780,6 +848,23 @@ async function saveCalculation() {
         const gasPerDay = getInputValue('gas');
         if (gasPerDay > 0) {
             const gasKg = gasPerDay * factors.energy.gas; // Daily emissions in kg
+            const gasCo2eTonnes = gasKg * 0.001; // Convert kg to tonnes
+            
+            // Save to local storage for history display
+            const gasLogData = {
+                category: 'energy',
+                co2e: gasCo2eTonnes,
+                value: gasCo2eTonnes,
+                notes: `Natural gas: ${gasPerDay.toFixed(3)} therms/day from calculator`,
+                timestamp: currentTimestamp,
+                date: currentDate,
+                subcategory: 'gas',
+                amount: gasPerDay,
+                units: 'therms',
+                emissions_kg: gasKg
+            };
+            await api.saveCarbonLog(gasLogData);
+            
             try {
                 await fetch(`${baseUrl}/logEntry`, {
                     method: 'POST',
@@ -810,6 +895,23 @@ async function saveCalculation() {
             const localFoodPercent = Math.min(100, Math.max(0, getInputValue('local-food')));
             const meatReduction = Math.max(0.8, 1 - (localFoodPercent / 100) * 0.2);
             const meatKg = meatMealsPerDay * factors.food.meatMeal * meatReduction; // Daily emissions in kg
+            const meatCo2eTonnes = meatKg * 0.001; // Convert kg to tonnes
+            
+            // Save to local storage for history display
+            const meatLogData = {
+                category: 'food',
+                co2e: meatCo2eTonnes,
+                value: meatCo2eTonnes,
+                notes: `Meat meals: ${meatMealsPerDay.toFixed(2)} per day, ${localFoodPercent}% local from calculator`,
+                timestamp: currentTimestamp,
+                date: currentDate,
+                subcategory: 'meat',
+                amount: meatMealsPerDay,
+                units: 'meals',
+                emissions_kg: meatKg
+            };
+            await api.saveCarbonLog(meatLogData);
+            
             try {
                 await fetch(`${baseUrl}/logEntry`, {
                     method: 'POST',
@@ -838,6 +940,23 @@ async function saveCalculation() {
         const dairyPerDay = getInputValue('dairy-products');
         if (dairyPerDay > 0) {
             const dairyKg = dairyPerDay * factors.food.dairyServing; // Daily emissions in kg
+            const dairyCo2eTonnes = dairyKg * 0.001; // Convert kg to tonnes
+            
+            // Save to local storage for history display
+            const dairyLogData = {
+                category: 'food',
+                co2e: dairyCo2eTonnes,
+                value: dairyCo2eTonnes,
+                notes: `Dairy: ${dairyPerDay.toFixed(2)} servings/day from calculator`,
+                timestamp: currentTimestamp,
+                date: currentDate,
+                subcategory: 'dairy',
+                amount: dairyPerDay,
+                units: 'servings',
+                emissions_kg: dairyKg
+            };
+            await api.saveCarbonLog(dairyLogData);
+            
             try {
                 await fetch(`${baseUrl}/logEntry`, {
                     method: 'POST',
@@ -866,6 +985,23 @@ async function saveCalculation() {
         const shoppingSpendPerDay = getInputValue('shopping-spend');
         if (shoppingSpendPerDay > 0) {
             const shoppingKg = shoppingSpendPerDay * factors.shopping.general; // Daily emissions in kg
+            const shoppingCo2eTonnes = shoppingKg * 0.001; // Convert kg to tonnes
+            
+            // Save to local storage for history display
+            const shoppingLogData = {
+                category: 'shopping',
+                co2e: shoppingCo2eTonnes,
+                value: shoppingCo2eTonnes,
+                notes: `Shopping: $${shoppingSpendPerDay.toFixed(2)}/day from calculator`,
+                timestamp: currentTimestamp,
+                date: currentDate,
+                subcategory: 'general',
+                amount: shoppingSpendPerDay,
+                units: '$',
+                emissions_kg: shoppingKg
+            };
+            await api.saveCarbonLog(shoppingLogData);
+            
             try {
                 await fetch(`${baseUrl}/logEntry`, {
                     method: 'POST',
@@ -894,6 +1030,23 @@ async function saveCalculation() {
         const electronicsPerDay = getInputValue('electronics');
         if (electronicsPerDay > 0) {
             const electronicsKg = electronicsPerDay * factors.shopping.electronics; // Daily emissions in kg
+            const electronicsCo2eTonnes = electronicsKg * 0.001; // Convert kg to tonnes
+            
+            // Save to local storage for history display
+            const electronicsLogData = {
+                category: 'shopping',
+                co2e: electronicsCo2eTonnes,
+                value: electronicsCo2eTonnes,
+                notes: `Electronics: ${electronicsPerDay.toFixed(4)} items/day from calculator`,
+                timestamp: currentTimestamp,
+                date: currentDate,
+                subcategory: 'electronics',
+                amount: electronicsPerDay,
+                units: 'items',
+                emissions_kg: electronicsKg
+            };
+            await api.saveCarbonLog(electronicsLogData);
+            
             try {
                 await fetch(`${baseUrl}/logEntry`, {
                     method: 'POST',
@@ -925,6 +1078,23 @@ async function saveCalculation() {
             const wasteEmissions = wasteBagsPerDay * factors.waste.wasteBag;
             const recyclingOffset = wasteEmissions * (recyclingPercent / 100) * Math.abs(factors.waste.recyclingOffset);
             const wasteKg = wasteEmissions - recyclingOffset;
+            const wasteCo2eTonnes = wasteKg * 0.001; // Convert kg to tonnes
+            
+            // Save to local storage for history display
+            const wasteLogData = {
+                category: 'other',
+                co2e: wasteCo2eTonnes,
+                value: wasteCo2eTonnes,
+                notes: `Waste: ${wasteBagsPerDay.toFixed(2)} bags/day, ${recyclingPercent}% recycling from calculator`,
+                timestamp: currentTimestamp,
+                date: currentDate,
+                subcategory: 'waste',
+                amount: wasteBagsPerDay,
+                units: 'bags',
+                emissions_kg: wasteKg
+            };
+            await api.saveCarbonLog(wasteLogData);
+            
             try {
                 await fetch(`${baseUrl}/logEntry`, {
                     method: 'POST',
@@ -953,8 +1123,27 @@ async function saveCalculation() {
         setTimeout(async () => {
             updateDashboard(); // Synchronous function
             
-            // Force refresh history - ensure it's updated with latest data
-            updateHistoryFromStorage();
+            // Force refresh history - ensure it's updated with latest data from all saved entries
+            // Get fresh logs after all individual entries have been saved
+            const allLogs = api.getCarbonLogs();
+            console.log('Total logs after all saves:', allLogs.length);
+            
+            if (allLogs.length > 0) {
+                // Display history with all saved entries (matches PDF data)
+                displayHistoryFromLocalLogs(allLogs);
+                
+                // Visual feedback
+                const tableBody = document.getElementById('dailyHistoryTableBody');
+                if (tableBody) {
+                    tableBody.style.transition = 'opacity 0.3s ease';
+                    tableBody.style.opacity = '0.8';
+                    setTimeout(() => {
+                        tableBody.style.opacity = '1';
+                    }, 300);
+                }
+            } else {
+                updateHistoryFromStorage();
+            }
             
             // Also try to load from API in background (non-blocking) for sync
             setTimeout(async () => {
@@ -963,9 +1152,12 @@ async function saveCalculation() {
                 } catch (error) {
                     console.warn('API history load failed, using local storage:', error);
                     // Re-display from local storage to ensure consistency
-                    updateHistoryFromStorage();
+                    const logs = api.getCarbonLogs();
+                    if (logs.length > 0) {
+                        displayHistoryFromLocalLogs(logs);
+                    }
                 }
-            }, 200);
+            }, 300);
             
             // Show success message
             if (saveBtn) {
